@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Game Tebak-Tebakan Indo 🇮🇩 x Roblox</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 Game Tebak-Tebakan Indo 🇮🇩 x Roblox</h1>
+    <p id="subtitle">Pilih level kesulitan — berani coba yang paling berat?</p>
+
+    <div id="level-select" class="levels">
+      <button onclick="setLevel('mudah')">🟢 Mudah</button>
+      <button onclick="setLevel('sedang')">🟡 Sedang</button>
+      <button onclick="setLevel('sulit')">🟠 Sulit</button>
+      <button onclick="setLevel('super_sulit')">🔴 Super Sulit</button>
+      <button onclick="setLevel('extreme')">⚫ Extreme</button>
+      <button class="deadly-btn" onclick="setLevel('super_extreme')">🔥 Super Extreme</button>
+      <button class="deadly-btn" onclick="setLevel('deadly')">☠️ DEADLY</button>
+    </div>
+
+    <div id="game" style="display:none;">
+      <div class="top-row">
+        <div id="score" class="pill"></div>
+        <div id="timer" class="pill"></div>
+      </div>
+
+      <h2 id="question">Pertanyaan akan muncul di sini</h2>
+
+      <!-- PROGRESS BAR -->
+      <div id="progress-wrap" class="progress-wrap">
+        <div id="progress-bar" class="progress-bar"></div>
+        <div id="progress-text" class="progress-text">Soal 0/0</div>
+      </div>
+      <!-- END PROGRESS BAR -->
+
+      <div id="choices" class="choices"></div>
+
+      <div class="controls">
+        <button id="restartBtn" onclick="restartGame()" style="display:none;">🔁 Main Lagi</button>
+        <button id="quitBtn" onclick="quitToMenu()" style="display:inline-block;">⏏️ Keluar</button>
+      </div>
+    </div>
+
+    <footer>
+      <small>Made with ❤️ oleh Fariz — Game Tebak-Tebakan Indo 🇮🇩 x Roblox</small>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html/* Game Tebak-Tebakan Indo 🇮🇩 x Roblox
+   Levels:
+     - mudah (10)
+     - sedang (10)
+     - sulit (10)
+     - super_sulit (10)
+     - extreme (10)
+     - super_extreme (20)
+     - deadly (50; NO timer)
+   Progress bar: tampil di semua level, langsung berubah (instan)
+*/
+
+const allQuestions = {
+  mudah: [
+    { q: "Apa ibu kota Indonesia?", options: ["Jakarta","Surabaya","Bandung","Denpasar"], a: "Jakarta" },
+    { q: "Robux adalah mata uang di?", options: ["Roblox","Minecraft","PUBG","Free Fire"], a: "Roblox" },
+    { q: "Warna bendera Indonesia?", options: ["Merah Putih","Putih Biru","Hijau Putih","Merah Kuning"], a: "Merah Putih" },
+    { q: "Pulau terbesar di Indonesia?", options: ["Kalimantan","Sumatra","Papua","Sulawesi"], a: "Kalimantan" },
+    { q: "Siapa presiden pertama RI?", options: ["Soekarno","Suharto","Jokowi","Habibie"], a: "Soekarno" },
+    { q: "Bahasa resmi Indonesia?", options: ["Bahasa Indonesia","Bahasa Jawa","Bahasa Sunda","Bahasa Melayu"], a: "Bahasa Indonesia" },
+    { q: "Roblox dirilis ke publik pada tahun?", options: ["2006","2004","2008","2010"], a: "2006" },
+    { q: "Lambang negara Indonesia?", options: ["Garuda Pancasila","Elang Merah","Rajawali","Burung Emas"], a: "Garuda Pancasila" },
+    { q: "Kepanjangan NKRI?", options: ["Negara Kesatuan Republik Indonesia","Negara Kuat Rakyat Indonesia","Negara Komando Republik Indonesia","Negara Kemerdekaan Republik Indonesia"], a: "Negara Kesatuan Republik Indonesia" },
+    { q: "Ibukota Jawa Barat adalah?", options: ["Bandung","Bogor","Depok","Bekasi"], a: "Bandung" }
+  ],
+
+  sedang: [
+    { q: "Bahasa pemrograman utama Roblox Studio?", options: ["Lua","Python","C++","Java"], a: "Lua" },
+    { q: "Siapa pencipta Roblox?", options: ["David Baszucki","Mark Zuckerberg","Elon Musk","Bill Gates"], a: "David Baszucki" },
+    { q: "Tanggal Indonesia merdeka?", options: ["17 Agustus 1945","10 November 1945","1 Juni 1945","20 Mei 1945"], a: "17 Agustus 1945" },
+    { q: "Semboyan nasional Indonesia?", options: ["Bhinneka Tunggal Ika","Merdeka atau Mati","Garuda di Dadaku","Pancasila Abadi"], a: "Bhinneka Tunggal Ika" },
+    { q: "Game Roblox populer dengan hewan peliharaan?", options: ["Adopt Me!","Tower of Hell","Brookhaven","Restaurant Tycoon"], a: "Adopt Me!" },
+    { q: "Kerajaan yang didirikan Raden Wijaya?", options: ["Majapahit","Sriwijaya","Mataram","Kutai"], a: "Majapahit" },
+    { q: "Roblox dapat dimainkan di platform?", options: ["PC, Mobile, Xbox","PS5","Mobile Only","Nintendo"], a: "PC, Mobile, Xbox" },
+    { q: "Penulis naskah proklamasi?", options: ["Soekarno","Sayuti Melik","Moh. Hatta","Achmad Soebardjo"], a: "Soekarno" },
+    { q: "Roblox mulai dikembangkan pada tahun?", options: ["2003","2002","2004","2005"], a: "2003" },
+    { q: "Lagu kebangsaan Indonesia?", options: ["Indonesia Raya","Tanah Airku","Garuda Pancasila","Berkibarlah Benderaku"], a: "Indonesia Raya" }
+  ],
+
+  sulit: [
+    { q: "Gunung tertinggi di Jawa?", options: ["Semeru","Merapi","Lawu","Slamet"], a: "Semeru" },
+    { q: "Kerajaan Hindu tertua di Indonesia?", options: ["Kutai","Sriwijaya","Majapahit","Mataram"], a: "Kutai" },
+    { q: "Siapa Bapak Pendidikan Nasional?", options: ["Ki Hajar Dewantara","Soekarno","Yamin","Sudirman"], a: "Ki Hajar Dewantara" },
+    { q: "Roblox awalnya bernama?", options: ["DynaBlocks","BlockWorld","LuaLab","Roblox Beta"], a: "DynaBlocks" },
+    { q: "Sriwijaya terkenal karena pusat?", options: ["Perdagangan & Agama Buddha","Perang","Pertanian","Tambang"], a: "Perdagangan & Agama Buddha" },
+    { q: "Siapa yang merancang logo Garuda Pancasila?", options: ["Sultan Hamid II","Soekarno","Yamin","Sudirman"], a: "Sultan Hamid II" },
+    { q: "Gunung tertinggi kedua di Indonesia?", options: ["Kerinci","Semeru","Rinjani","Leuser"], a: "Kerinci" },
+    { q: "Event Roblox tahunan besar?", options: ["Bloxy Awards","RB Battles","Egg Hunt","DevCon"], a: "Bloxy Awards" },
+    { q: "Mata uang lama Roblox selain Robux?", options: ["Tix","Coin","Gem","Cash"], a: "Tix" },
+    { q: "Singkatan populer untuk Roblox Studio?", options: ["RbxStudio","RStudio","RobloxDev","StudioRBLX"], a: "RbxStudio" }
+  ],
+
+  super_sulit: [
+    { q: "Nama operasi untuk merebut Irian Barat?", options: ["Trikora","Mandala","Garuda","Seroja"], a: "Trikora" },
+    { q: "Event Egg Hunt Roblox pertama tahun?", options: ["2008","2010","2012","2014"], a: "2008" },
+    { q: "Undang-undang yang melahirkan UUD 1945 dibentuk oleh?", options: ["PPKI","BPUPKI","KNIP","MPR"], a: "PPKI" },
+    { q: "Game Roblox terkenal yang berfokus hewan peliharaan?", options: ["Adopt Me!","Pet Simulator X","Brookhaven","Tower Defense Simulator"], a: "Adopt Me!" },
+    { q: "Negara tempat kantor pusat Roblox Corporation?", options: ["Amerika Serikat","Kanada","Inggris","Jerman"], a: "Amerika Serikat" },
+    { q: "Tahun resmi rilis Roblox ke publik?", options: ["2006","2005","2007","2004"], a: "2006" },
+    { q: "Nama mesin replikasi jaringan yang dipakai Roblox?", options: ["RakNet","FastFlag","ReplicationService","RbxNet"], a: "RakNet" },
+    { q: "Siapa penemu konsep Pancasila yang banyak dikaitkan?", options: ["Soekarno","Yamin","Hatta","Soepomo"], a: "Soekarno" },
+    { q: "Roblox Studio pertama kali memperkenalkan Terrain sekitar tahun?", options: ["2011","2010","2012","2013"], a: "2011" },
+    { q: "Sistem penulisan naskah proklamasi yang dimodifikasi oleh Sayuti Melik disebut?", options: ["Pengetikan ulang","Naskah Klad","Naskah Asli","Naskah Otentik"], a: "Naskah Klad" }
+  ],
+
+  extreme: [
+    { q: "Roblox Client awal ditulis dengan bahasa?", options: ["C++","C#","Java","Python"], a: "C++" },
+    { q: "VOC dibubarkan pada tahun?", options: ["1799","1800","1789","1820"], a: "1799" },
+    { q: "Roblox API docs resmi mulai dipublikasikan pada tahun?", options: ["2013","2014","2012","2015"], a: "2013" },
+    { q: "FPS maksimum default Roblox sebelum unlock?", options: ["60","120","30","75"], a: "60" },
+    { q: "Ekstensi file proyek Roblox Studio?", options: [".rbxl",".lua",".rblx",".xml"], a: ".rbxl" },
+    { q: "Engine fisika yang banyak digunakan awalnya di Roblox?", options: ["Havok","PhysX","Bullet","Custom"], a: "Havok" },
+    { q: "Indonesia bergabung PBB pada tahun?", options: ["1950","1955","1949","1960"], a: "1950" },
+    { q: "Roblox Luau diumumkan resmi pada tahun?", options: ["2020","2019","2021","2018"], a: "2020" },
+    { q: "Roblox pernah memiliki mata uang bernama?", options: ["Tix","Coins","Gems","Buck"], a: "Tix" },
+    { q: "Siapa pendiri Roblox yang meninggal 2013?", options: ["Erik Cassel","David Baszucki","John Shedletsky","Builderman"], a: "Erik Cassel" }
+  ],
+
+  super_extreme: [
+    // 20 soal (lebih teknis / mendalam)
+    { q: "Siapa penulis teks proklamasi kemerdekaan RI (yang menandatangani naskah)?", options: ["Soekarno","Sayuti Melik","Moh. Hatta","Achmad Soebardjo"], a: "Soekarno" },
+    { q: "Roblox beralih ke Luau pada tahun?", options: ["2020","2019","2018","2021"], a: "2020" },
+    { q: "Sistem internal replikasi Roblox disebut?", options: ["RakNet","ReplicationService","FastFlag","RbxNet"], a: "RakNet" },
+    { q: "File model Roblox berekstensi?", options: [".rbxl",".rblx",".rbxm",".rbxproj"], a: ".rbxl" },
+    { q: "Event Egg Hunt 2018 total telur (angka populer)?", options: ["45","40","50","58"], a: "45" },
+    { q: "Roblox DevForum adalah platform untuk?", options: ["Diskusi pengembang","Jual beli item","Main game","Kursus coding"], a: "Diskusi pengembang" },
+    { q: "Nama proyek arsip online untuk dokumentasi Roblox: DevHub atau DevCenter?", options: ["Developer Hub","Dev Center","DevForum","Roblox Docs"], a: "Developer Hub" },
+    { q: "Roblox engine awal memakai library fisika?", options: ["Havok","PhysX","Bullet","Custom"], a: "Havok" },
+    { q: "Siapa pencipta Roblox (nama panggilan asli)?", options: ["David Baszucki","Builderman","Erik Cassel","John Shedletsky"], a: "David Baszucki" },
+    { q: "Nama naskah proklamasi hasil ketikan Sayuti Melik sering disebut?", options: ["Naskah Klad","Naskah Otentik","Naskah Asli","Naskah Final"], a: "Naskah Klad" },
+    { q: "Roblox menawarkan layanan monetisasi untuk pengembang melalui?", options: ["DevEx","Publisher Fee","AdSense","RobuxShare"], a: "DevEx" },
+    { q: "Versi Lua yang menjadi basis Luau adalah mirip dengan Lua 5.x (versi?)", options: ["5.1","5.2","5.3","5.4"], a: "5.1" },
+    { q: "Roblox Studio sering disingkat sebagai?", options: ["RbxStudio","RStudio","RBXDev","StudioRBLX"], a: "RbxStudio" },
+    { q: "Nama event penghargaan komunitas Roblox?", options: ["Bloxy Awards","RB Battles","Egg Hunt","BuildCon"], a: "Bloxy Awards" },
+    { q: "Apa kepanjangan PPKI terkait Proklamasi?", options: ["Panitia Persiapan Kemerdekaan Indonesia","Panitia Pembantu Kemerdekaan Indonesia","Pusat Pengembangan Kemerdekaan Indonesia","Panitia Pembentuk Kemerdekaan Indonesia"], a: "Panitia Persiapan Kemerdekaan Indonesia" },
+    { q: "Roblox memiliki program edukasi bernama?", options: ["Teach with Roblox","Roblox Education","Learn Roblox","Roblox Academy"], a: "Teach with Roblox" },
+    { q: "Roblox pernah menggunakan sistem tiket singkatan Tix — kapan dihapus?", options: ["2016","2015","2014","2017"], a: "2016" },
+    { q: "Salah satu fitur scripting untuk keamanan dan sandi di Roblox disebut?", options: ["DataStore","SecureStore","VaultService","SafeData"], a: "DataStore" },
+    { q: "Nama pangkalan data sederhana untuk menyimpan data pemain di Roblox?", options: ["DataStore","PlayerDB","SaveService","DataVault"], a: "DataStore" },
+    { q: "Roblox meng-host server game di negara mana kebanyakan awalnya?", options: ["Amerika Serikat","Kanada","Rusia","Jepang"], a: "Amerika Serikat" }
+  ],
+
+  // DEADLY = 50 soal (super sulit campuran & acak)
+  deadly: [
+    { q: "Apa nama naskah asli yang ditulis tangan terkait Proklamasi 1945?", options: ["Naskah Klad","Naskah Asli","Naskah Otentik","Naskah Final"], a: "Naskah Klad" },
+    { q: "Siapa yang mengedit dan mengetik naskah proklamasi sehingga dikenal versi final?", options: ["Sayuti Melik","Moh. Hatta","Achmad Soebardjo","Sukarno"], a: "Sayuti Melik" },
+    { q: "Pada konferensi apa Soekarno mengajukan konsep dasar Pancasila (Pidato 1 Juni)?", options: ["Sidang BPUPKI 1945","Konferensi Meja Bundar","Perdebatan PPKI","Konvensi Nasional"], a: "Sidang BPUPKI 1945" },
+    { q: "Apa nama operasi militer Indonesia terhadap Irian Barat (1950-an)?", options: ["Trikora","Mandala","Seroja","Operasi Garuda"], a: "Trikora" },
+    { q: "Siapa tokoh yang memimpin pemberontakan RMS di Maluku Selatan 1950?", options: ["Chris Soumokil","Pattimura","Latuharhary","NICA"], a: "Chris Soumokil" },
+    { q: "Nama sistem ekonomi tanam paksa Belanda abad ke-19?", options: ["Cultuurstelsel","Politik Etis","Tanam Paksa","Kultur System"], a: "Cultuurstelsel" },
+    { q: "Roblox pertama dikembangkan oleh tim bernama?", options: ["DynaBlocks team","Roblox Labs","Builderman Team","DevBuilders"], a: "DynaBlocks team" },
+    { q: "Bahasa Luau dikembangkan dari Lua untuk kebutuhan apa?", options: ["Performa & fitur modern","Gaya penulisan visual","Pengganti JavaScript","Bahasa AI"], a: "Performa & fitur modern" },
+    { q: "Roblox gunakan sistem monetisasi 'DevEx' untuk apa?", options: ["Menukar Robux ke uang nyata","Membeli iklan","Mengunci game","Mengunggah aset"], a: "Menukar Robux ke uang nyata" },
+    { q: "Ekstensi file .rbxl menunjukkan apa di Roblox?", options: ["File proyek/place","Script Lua","Gambar UI","Plugin"], a: "File proyek/place" },
+    { q: "Roblox menambahkan fitur 'Terrain' kira-kira pada tahun?", options: ["2011","2009","2013","2015"], a: "2011" },
+    { q: "Apa nama sistem pengaturan 'Fast Flags' di Roblox berguna untuk?", options: ["Mengaktifkan fitur gradual","Menyimpan pemain","Membuat terrain","Menjalankan plugin"], a: "Mengaktifkan fitur gradual" },
+    { q: "Roblox pernah memiliki mata uang 'Tix' — apa fungsi utamanya?", options: ["Reward login & sosial","Transaksi DevEx","Pembelian fisik","Iklan"], a: "Reward login & sosial" },
+    { q: "Nama pemain/akun awal legendaris di Roblox yang terkenal sebagai community manager?", options: ["Builderman","Erik Cassel","John Doe","Guest"], a: "Builderman" },
+    { q: "Roblox Bloxy Awards merayakan pencapaian apa?", options: ["Karya & komunitas kreator","Penjualan terbesar","Turnamen esports","Hackathon"], a: "Karya & komunitas kreator" },
+    { q: "Siapa tokoh yang terkenal sebagai Bapak Pendidikan Nasional Indonesia?", options: ["Ki Hajar Dewantara","Kartini","Soekarno","Hatta"], a: "Ki Hajar Dewantara" },
+    { q: "Pada tahun berapa VOC resmi dibubarkan?", options: ["1799","1800","1789","1825"], a: "1799" },
+    { q: "Roblox Physics Engine modern dikenal memakai apa di masa awalnya?", options: ["Havok","PhysX","Bullet","Custom"], a: "Havok" },
+    { q: "File tempat menyimpan model di Roblox Studio biasanya berekstensi?", options: [".rbxl",".rblx",".rbxm",".rbxmdl"], a: ".rbxl" },
+    { q: "Roblox DevForum berfungsi sebagai?", options: ["Forum diskusi pengembang","Toko aset","Layanan pelanggan","Tempat beli Robux"], a: "Forum diskusi pengembang" },
+    { q: "Siapa pendiri Roblox yang juga CEO (nama lengkap)?", options: ["David Baszucki","Erik Cassel","John Shedletsky","Builderman"], a: "David Baszucki" },
+    { q: "Konferensi yang mengakhiri pendudukan Belanda & menentukan kedaulatan RI disebut?", options: ["Konferensi Meja Bundar","Konferensi Den Haag","Konferensi Linggarjati","Perjanjian Roem-Royen"], a: "Konferensi Meja Bundar" },
+    { q: "Apa kepanjangan resmi BPUPKI?", options: ["Badan Penyelidik Usaha Persiapan Kemerdekaan Indonesia","Badan Perjuangan Untuk Kemerdekaan Indonesia","Biro Persiapan Kemerdekaan Indonesia","Badan Persiapan Untuk Indonesia"], a: "Badan Penyelidik Usaha Persiapan Kemerdekaan Indonesia" },
+    { q: "Siapa yang wafat dan dianggap co-founder Roblox pada 2013?", options: ["Erik Cassel","David Baszucki","John Shedletsky","Builderman"], a: "Erik Cassel" },
+    { q: "Roblox 'Fast Flags' sering digunakan untuk?", options: ["Rollout fitur baru","Mengekspor aset","Membuat avatar","Mengatur harga Robux"], a: "Rollout fitur baru" },
+    { q: "Pada revolusi, ibu kota Republik sempat dipindah ke?", options: ["Yogyakarta","Bandung","Bukittinggi","Solo"], a: "Yogyakarta" },
+    { q: "Apa nama organisasi atau fitur yang membantu dev di Roblox untuk edukasi?", options: ["Teach with Roblox","Roblox Education","Roblox Academy","Learn Roblox"], a: "Teach with Roblox" },
+    { q: "Roblox menggunakan sistem replikasi untuk apa?", options: ["Menjaga state dunia di client & server","Menjalankan iklan","Menambah Robux","Mengatur event"], a: "Menjaga state dunia di client & server" },
+    { q: "Apa nama surat perintah terkenal tanggal 11 Maret 1966?", options: ["Supersemar","Trikora","Mandala","Dwikora"], a: "Supersemar" },
+    { q: "Sejarah: siapa yang mencetuskan istilah 'Pancasila' secara lisan pada 1 Juni 1945?", options: ["Soekarno","Mohammad Yamin","Soepomo","Sutan Sjahrir"], a: "Soekarno" },
+    { q: "Roblox 'DevEx' memungkinkan developer menukar Robux menjadi?", options: ["Uang nyata (USD)","Koin game lain","Poin pengalaman","Izin publikasi"], a: "Uang nyata (USD)" },
+    { q: "Apa nama paket jaringan populer yang Roblox pernah gunakan untuk komunikasi?", options: ["RakNet","Netty","ENet","Photon"], a: "RakNet" },
+    { q: "Siapa pahlawan nasional wanita dari Aceh yang terkenal?", options: ["Cut Nyak Dien","Kartini","Dewi Sartika","Martha Tiahahu"], a: "Cut Nyak Dien" },
+    { q: "Roblox 'Egg Hunt' awalnya bertema apa (umum)?", options: ["Event Easter & collectibles","Turnamen PvP","Festival musik","Patch testing"], a: "Event Easter & collectibles" },
+    { q: "Apa nama projek besar anti-korupsi/etis pemerintah Belanda (politik etis) mempengaruhi Indonesia kapan?", options: ["Akhir abad ke-19 awal abad ke-20","Abad ke-17","Abad ke-15","Abad ke-21"], a: "Akhir abad ke-19 awal abad ke-20" },
+    { q: "Roblox 'Luau' dirancang untuk tujuan apa utama?", options: ["Optimisasi & typing optional","Mengganti C++","Menjadi UI toolkit","Menggantikan JavaScript di web"], a: "Optimisasi & typing optional" },
+    { q: "Siapa tokoh yang terkenal mengirim naskah proklamasi ke pers agar disebarluaskan?", options: ["Sayuti Melik","Soekarno","Hatta","Achmad Soebardjo"], a: "Sayuti Melik" },
+    { q: "Roblox 'DataStore' dipakai untuk menyimpan apa?", options: ["Data pemain (save)","Grafik UI","Audio game","Gambar avatar"], a: "Data pemain (save)" },
+    { q: "Nama perjanjian yang mengakhiri status De Jure kedaulatan Belanda atas Indonesia adalah?", options: ["Konferensi Meja Bundar (KMB)","Perjanjian Linggarjati","Perjanjian Renville","Perjanjian Roem-Royen"], a: "Konferensi Meja Bundar (KMB)" },
+    { q: "Roblox 'Bloxy Awards' fokus merayakan apa?", options: ["Kreator & karya komunitas","Update engine","Kinerja server","Penjualan item"], a: "Kreator & karya komunitas" },
+    { q: "Apa nama metode kerja tanding yang dipakai VOC terhadap tanaman komersial?", options: ["Cultuurstelsel","Tanam Paksa","Politik Etis","Sistem Tanam"], a: "Cultuurstelsel" },
+    { q: "Roblox client dan studio di-upgrade sering menggunakan apa untuk stabilitas?", options: ["Continuous deployment & Fast Flags","Manual patching tiap bulan","CDN statis saja","Hentikan update"], a: "Continuous deployment & Fast Flags" },
+    { q: "Siapa tokoh utama yang menjadi wakil proklamator?", options: ["Moh. Hatta","Sutan Sjahrir","Soepomo","Achmad Soebardjo"], a: "Moh. Hatta" },
+    { q: "Roblox memiliki event komunitas kompetitif namanya?", options: ["RB Battles","Bloxy Awards","Egg Hunt","DevCon"], a: "RB Battles" },
+    { q: "Dalam sejarah, siapa yang menulis teks proklamasi asli penuh tangan?", options: ["Soekarno","Sayuti Melik","Hatta","Achmad Soebardjo"], a: "Soekarno" },
+    { q: "Roblox Developer Hub (DevHub) berisi resource untuk?", options: ["Tutorial, docs & API references","Pembelian Robux","Turnamen esports","Server hosting"], a: "Tutorial, docs & API references" },
+    { q: "Roblox pernah menggunakan library fisika 'Havok' — itu untuk?", options: ["Simulasi fisika game berkualitas","Render grafis","Manajemen aset","Audio processing"], a: "Simulasi fisika game berkualitas" },
+    { q: "Siapa pemimpin perjuangan Sumpah Pemuda 1928 disebut?", options: ["Bung Hatta, Soekarno & tokoh pemuda","Sutan Sjahrir","Teuku Cik Ditiro","Pattimura"], a: "Bung Hatta, Soekarno & tokoh pemuda" },
+    { q: "Roblox 'Tickets (Tix)' dihapus karena alasan apa (resmi alasan umum)?", options: ["Penyalahgunaan & ekonomi tidak sehat","Teknis server","Kurangnya minat","Keamanan"], a: "Penyalahgunaan & ekonomi tidak sehat" },
+    { q: "Apa singkatan dari 'DevEx' di Roblox?", options: ["Developer Exchange","Developer Experience","Development Exchange","Dev Example"], a: "Developer Exchange" },
+    { q: "Roblox sering memecah update besar menjadi rollout kecil agar?", options: ["Mengurangi dampak & memungkinkan rollback cepat","Mempercepat deploy global sekaligus","Memblokir pemain lama","Memaksa update klien"], a: "Mengurangi dampak & memungkinkan rollback cepat" },
+    { q: "Apa nama dokumen yang menjadi dasar hukum negara RI setelah Proklamasi (segera)?", options: ["UUD 1945","Rencana Undang-Undang","Piagam Jakarta","Peraturan Pemerintah"], a: "UUD 1945" },
+    { q: "Roblox 'Plugins' memungkinkan pengembang melakukan apa di Studio?", options: ["Membuat tools & otomatisasi","Membeli Robux","Menghapus akun","Menjalankan game di web"], a: "Membuat tools & otomatisasi" },
+    { q: "Salah satu kota pemerintahan sementara saat revolusi adalah?", options: ["Yogyakarta","Bandung","Surabaya","Medan"], a: "Yogyakarta" }
+  ]
+};
+
+// --- GAME STATE ---
+let selectedLevel = "";
+let questions = [];
+let current = 0;
+let score = 0;
+let timer = null;
+let timeLeft = 10;
+
+// DOM helpers
+const elLevelSelect = () => document.getElementById("level-select");
+const elGame = () => document.getElementById("game");
+const elQuestion = () => document.getElementById("question");
+const elChoices = () => document.getElementById("choices");
+const elScore = () => document.getElementById("score");
+const elTimer = () => document.getElementById("timer");
+const elRestart = () => document.getElementById("restartBtn");
+const elSubtitle = () => document.getElementById("subtitle");
+const elProgressBar = () => document.getElementById("progress-bar");
+const elProgressText = () => document.getElementById("progress-text");
+const elProgressWrap = () => document.getElementById("progress-wrap");
+
+// shuffle helper
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+
+// set level and start
+function setLevel(level){
+  // apply deadly theme only for deadly
+  document.body.classList.toggle("deadly", level === "deadly");
+  // set progress-wrap class for coloring
+  elProgressWrap().className = 'progress-wrap progress-' + level;
+  selectedLevel = level;
+  questions = [...allQuestions[level]];
+  shuffle(questions);
+  current=0; score=0;
+  elLevelSelect().style.display="none";
+  elGame().style.display="block";
+  elSubtitle().innerText = (level === "deadly") ? "☠️ DEADLY — tidak ada batas waktu. Tenang tapi hati-hati!" : "Jawab sebelum waktunya habis!";
+  nextQuestion();
+}
+
+// start timer; DEADLY => no timer
+function startTimer(){
+  clearInterval(timer);
+  if(selectedLevel === "deadly"){
+    elTimer().innerText = "";
+    return;
+  }
+  timeLeft = (selectedLevel === "super_extreme") ? 5 : 10;
+  elTimer().innerText = `⏱️ Waktu: ${timeLeft}s`;
+  timer = setInterval(()=>{
+    timeLeft--;
+    elTimer().innerText = `⏱️ Waktu: ${timeLeft}s`;
+    if(timeLeft <= 0){
+      clearInterval(timer);
+      alert("⏰ Waktu habis!");
+      current++;
+      nextQuestion();
+    }
+  },1000);
+}
+
+// update progress instantly
+function updateProgress(){
+  const total = questions.length || 0;
+  const done = Math.min(current, total); // number answered
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+  elProgressBar().style.width = pct + "%"; // instant
+  elProgressText().innerText = `Soal ${Math.min(done+1, total)}/${total}`; 
+  // Show "Soal total/total" when finished (handled in nextQuestion when current>=total)
+}
+
+// next question
+function nextQuestion(){
+  clearInterval(timer);
+  // finished
+  if(current >= questions.length){
+    elQuestion().innerText = `🎉 Selesai! Skor kamu: ${score}/${questions.length}`;
+    elChoices().innerHTML = "";
+    elRestart().style.display = "inline-block";
+    elTimer().style.display = "none";
+    // progress: set 100% and show final text
+    elProgressBar().style.width = "100%";
+    elProgressText().innerText = `Soal ${questions.length}/${questions.length}`;
+    return;
+  }
+
+  const q = questions[current];
+  elQuestion().innerText = q.q;
+
+  // shuffle options for display
+  const opts = [...q.options];
+  shuffle(opts);
+  elChoices().innerHTML = opts.map(opt => `<button onclick="checkAnswer('${escapeForAttr(opt)}')">${opt}</button>`).join("");
+  elScore().innerText = `Level: ${selectedLevel.toUpperCase()} | Soal ${current+1}/${questions.length} | Skor: ${score}`;
+
+  // show/hide timer pill
+  elTimer().style.display = (selectedLevel === "deadly") ? "none" : "inline-block";
+
+  // update progress bar (instant)
+  updateProgress();
+
+  startTimer();
+}
+
+// escape helper
+function escapeForAttr(s){
+  return s.replace(/'/g,"\\'");
+}
+
+function checkAnswer(answer){
+  // clear timer (safe even if null)
+  clearInterval(timer);
+  const correct = questions[current].a;
+  if(answer === correct){
+    alert("✅ Benar!");
+    score++;
+  } else {
+    alert(`❌ Salah! Jawaban benar: ${correct}`);
+  }
+  current++;
+  nextQuestion();
+}
+
+function restartGame(){
+  document.body.classList.remove("deadly");
+  elLevelSelect().style.display="flex";
+  elGame().style.display="none";
+  elRestart().style.display="none";
+  clearInterval(timer);
+  selectedLevel=""; questions=[]; current=0; score=0;
+  elTimer().innerText = "";
+  elSubtitle().innerText = "Pilih level kesulitan — berani coba yang paling berat?";
+  // reset progress
+  elProgressBar().style.width = "0%";
+  elProgressText().innerText = "Soal 0/0";
+  elProgressWrap().className = "progress-wrap";
+}
+
+function quitToMenu(){
+  if(confirm("Keluar ke menu level? Progress akan hilang.")){
+    restartGame();
+  }
+}
+
+// expose to global for onclick handlers
+window.setLevel = setLevel;
+window.checkAnswer = checkAnswer;
+window.restartGame = restartGame;
+window.quitToMenu = quitToMenu;>
